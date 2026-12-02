@@ -33,7 +33,7 @@ background:var(--paper);padding:1.1rem 1.15rem;margin:0 0 1.25rem;border-radius:
 color:var(--amber);font-weight:600;margin-bottom:.55rem}
 .card p:last-child{margin-bottom:0}
 .card p{color:var(--text)}
-.reveal{display:block;width:100%;text-align:left;cursor:pointer;
+.reveal{display:block;width:100%;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 background:transparent;border:1px dashed var(--line);color:var(--dim);
 font:inherit;font-size:.85rem;padding:.95rem 1rem;border-radius:2px;
 transition:border-color .15s,color .15s}
@@ -72,7 +72,7 @@ a{color:var(--amber)}
 <div class="fade"><p class="lead">The next number. This is not a vault digit, and it is not a piece.</p></div>
 <div class="card"><h2>Sequence</h2><p class="cipher">2    4    8    16    ?</p></div>
 <div class="card"><h2>Note</h2><p>No piece today. The vault wants the four digits, in the order you found them.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h22a">Hint 1</button><div class="hidden-content" id="h22a"><p>Each one is the number before it, twice.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h22b">Hint 2</button><div class="hidden-content" id="h22b"><p>Really? Fine. Sixteen doubled is thirty-two. Not a vault digit, and there is no piece. Stop looking for one.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h22a">Hint 1</button><div class="hidden-content" id="h22a"><p>Each one is the number before it, twice.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h22b">Hint 2</button><div class="hidden-content" id="h22b"><p>Take the last number on the line and multiply it by two. That product is the whole answer. Not a vault digit. No piece. The arithmetic is yours.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h22c">Show answer</button><div class="hidden-content" id="h22c"><p>Really? Fine. Sixteen doubled is thirty-two. Not a vault digit, and there is no piece. Stop looking for one.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 22</span></footer>
 </div>
