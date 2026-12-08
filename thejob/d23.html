@@ -63,21 +63,113 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.maze{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:1px;touch-action:none;margin-top:.3rem;background:#6b2430;padding:1px}
+.sq{aspect-ratio:1;position:relative;background:#0c1016}
+.sq.wall{background:#07080c}
+.sq.floor{background:#121820}
+.sq.entry{box-shadow:inset 3px 0 0 #30a46c}
+.sq.exit{box-shadow:inset 0 0 0 2px #30a46c}
+.sq.laser::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#e5484d;box-shadow:0 0 6px #e5484d}
+.sq.alarming{background:#3a1418}
+.sq .you{position:absolute;inset:30%;background:#e6edf3}
+.ticks{position:absolute;left:2px;bottom:1px;display:flex;gap:1px}
+.ticks i{width:2px;height:8px;background:#f5b93a;display:block}
+.pad{display:grid;grid-template-columns:repeat(3,3rem);grid-template-rows:repeat(3,3rem);gap:.35rem;justify-content:center;margin-top:.9rem}
+.pad button{font:inherit;font-size:1.2rem;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pad button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
+#go-n{grid-column:2;grid-row:1}
+#go-w{grid-column:1;grid-row:2}
+#go-e{grid-column:3;grid-row:2}
+#go-s{grid-column:2;grid-row:3}
+.kicker{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:.9rem 0 .3rem}
+.big{font-size:2rem;line-height:1;color:var(--amber);margin:0}
+#found[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>23</b> / 25</span><span>WEDNESDAY</span></div>
 <h1>Day 23</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">Three steps, and the words are backwards. The number in the message is a vault digit. The fourth.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">VLA LV GLJLW ODVW</p></div>
+<div class="fade"><p class="lead">Laser grid. Count the scratches on the only safe path. That number is a vault digit. The fourth. There is no piece.</p></div>
+<div class="card"><h2>Grid</h2><p>A red beam sends you back. Count only the scratches on the path that reaches the exit.</p><div class="maze" id="maze" aria-label="Laser grid"></div><div class="pad" id="pad"><button type="button" id="go-n" data-dr="-1" data-dc="0" aria-label="North">&#8593;</button><button type="button" id="go-w" data-dr="0" data-dc="-1" aria-label="West">&#8592;</button><button type="button" id="go-e" data-dr="0" data-dc="1" aria-label="East">&#8594;</button><button type="button" id="go-s" data-dr="1" data-dc="0" aria-label="South">&#8595;</button></div><div id="found" hidden></div></div>
 <div class="card"><h2>Note</h2><p>No piece today. The vault wants the four digits, in the order you found them.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h23a">Hint 1</button><div class="hidden-content" id="h23a"><p>Every letter moved forward three. The words run backward. Walk the letters back, then read from the end.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h23b">Hint 2</button><div class="hidden-content" id="h23b"><p>Letters back three first, then put the words in forward order. The last word of that restored line is a number. Write the numeral. There is no piece. I am not spelling it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h23c">Show answer</button><div class="hidden-content" id="h23c"><p>Fine. Three letters back. The last digit is six. No extra piece. Just the six.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h23a">Hint 1</button><div class="hidden-content" id="h23a"><p>A red beam sends you back to the last corner. A scratch beside a beam is a dead end. It does not count.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h23b">Hint 2</button><div class="hidden-content" id="h23b"><p>The safe corridor folds: across, back, across, back. Count one scratch per marked square on the corridor that reaches the exit. That total is the vault digit. There is no piece. I am not totaling them.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h23c">Show answer</button><div class="hidden-content" id="h23c"><p>Fine. Three letters back. The last digit is six. No extra piece. Just the six.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 23</span></footer>
 </div>
 <script>
 (function(){
+ var map=["###########","#S....#####","#####.#####","#.....#####","#A.########","##.......A#","#######.###","###.....###","###E#######","###########"];
+ var marks={"1,2":1,"1,5":1,"3,4":1,"5,3":1,"5,6":1,"7,5":1,"3,1":1,"5,8":1};
+ var cols=map[0].length;
+ var maze=document.getElementById("maze");
+ var squares=[];
+ var start=null;
+ map.forEach(function(row,r){
+  row.split("").forEach(function(ch,c){
+   var d=document.createElement("div");
+   d.className="sq "+(ch==="#"?"wall":"floor")+(ch==="A"?" laser":"")+(ch==="S"?" entry":"")+(ch==="E"?" exit":"");
+   if(ch==="S")start=[r,c];
+   if(ch==="A")d.setAttribute("aria-label","Laser");
+   if(ch==="E")d.setAttribute("aria-label","Exit");
+   var n=marks[r+","+c]||0;
+   if(n){var ticks=document.createElement("span");ticks.className="ticks";ticks.setAttribute("aria-hidden","true");for(var i=0;i<n;i++){var mark=document.createElement("i");ticks.appendChild(mark);}d.appendChild(ticks);}
+   maze.appendChild(d);
+   squares.push(d);
+  });
+ });
+ var you=document.createElement("div");
+ you.className="you";
+ var trail=[start];
+ function ch(p){return map[p[0]][p[1]];}
+ function open(p){
+  if(p[0]<0||p[1]<0||p[0]>=map.length||p[1]>=map[0].length)return false;
+  return ch(p)!=="#";
+ }
+ function degree(p){
+  var n=0;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){if(open([p[0]+d[0],p[1]+d[1]]))n++;});
+  return n;
+ }
+ function draw(){
+  var cur=trail[trail.length-1];
+  squares[cur[0]*cols+cur[1]].appendChild(you);
+  if(ch(cur)==="E"){
+   var box=document.getElementById("found");
+   box.hidden=false;
+   box.innerHTML='<p class="kicker">Vault digit</p><p class="big">6</p><p>No piece.</p>';
+  }
+ }
+ function step(dr,dc){
+  var cur=trail[trail.length-1];
+  if(ch(cur)==="E")return;
+  var nxt=[cur[0]+dr,cur[1]+dc];
+  if(!open(nxt))return;
+  if(ch(nxt)==="A"){
+   var cell=squares[nxt[0]*cols+nxt[1]];
+   cell.classList.add("alarming");
+   setTimeout(function(){cell.classList.remove("alarming");},450);
+   while(trail.length>1&&degree(trail[trail.length-1])<3)trail.pop();
+   draw();
+   return;
+  }
+  var prev=trail.length>1?trail[trail.length-2]:null;
+  if(prev&&prev[0]===nxt[0]&&prev[1]===nxt[1])trail.pop();
+  else trail.push(nxt);
+  draw();
+ }
+ draw();
+ document.getElementById("pad").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+  step(Number(b.getAttribute("data-dr")),Number(b.getAttribute("data-dc")));
+ });
+ document.addEventListener("keydown",function(e){
+  var mapk={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+  if(!mapk[e.key])return;
+  e.preventDefault();
+  step(mapk[e.key][0],mapk[e.key][1]);
+ });
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));

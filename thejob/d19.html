@@ -63,21 +63,89 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.words{display:flex;flex-wrap:wrap;gap:.4rem .75rem;margin:0}
+.words span{letter-spacing:.08em}
+.words span.got{color:var(--dim);text-decoration:line-through}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;margin-top:.7rem;touch-action:manipulation}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--ink);border:1px solid var(--line);color:#fff;font:inherit;font-size:clamp(.72rem,3.1vw,.95rem);padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:2px}
+.cell.on{border-color:var(--amber);color:var(--amber)}
+.cell.hit{background:#2a220f;color:var(--amber);border-color:#6b5420}
+.cell.bad{border-color:var(--red);color:var(--red)}
+.card.tight{padding:.85rem .5rem}
+.drop{margin:.85rem 0 0;color:var(--green);letter-spacing:.06em}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>19</b> / 25</span><span>SATURDAY</span></div>
 <h1>Day 19</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">A direction. One word. I shifted it forward one letter.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">FBTU</p></div>
+<div class="fade"><p class="lead">The sun comes up in one direction. That word is in the grid, and it is not on the list.</p></div>
+<div class="card"><h2>On the list</h2><p class="words" id="list"><span data-w="NORTH">NORTH</span><span data-w="GLOVE">GLOVE</span><span data-w="VAULT">VAULT</span><span data-w="WIRE">WIRE</span><span data-w="LOCK">LOCK</span><span data-w="CODE">CODE</span><span data-w="NIGHT">NIGHT</span><span data-w="SAFE">SAFE</span></p></div>
+<div class="card tight"><h2>The board</h2><p>Tap the first letter, then the last. Straight lines. Any direction, including backward.</p><div class="board" id="board" role="grid" aria-label="Evidence board"></div><p class="drop" id="drop" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the first letter of your answer.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h19a">Hint 1</button><div class="hidden-content" id="h19a"><p>Walk each letter back one. Morning. Not north.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h19b">Hint 2</button><div class="hidden-content" id="h19b"><p>Four letters once you walk them back. Sunrise, not sunset. The short direction word. The piece is the first letter. I am not saying it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h19c">Show answer</button><div class="hidden-content" id="h19c"><p>The sun comes up there. East. Piece for the week: E.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h19a">Hint 1</button><div class="hidden-content" id="h19a"><p>Cross off every list word. Directions are not all left to right. The drop is the word still sitting in the grid.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h19b">Hint 2</button><div class="hidden-content" id="h19b"><p>Four letters on a diagonal, climbing toward the right. Sunrise, not sunset. It is not on the list. The piece is the first letter. I am not saying it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h19c">Show answer</button><div class="hidden-content" id="h19c"><p>The sun comes up there. East. Piece for the week: E.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 19</span></footer>
 </div>
 <script>
 (function(){
+ var rows=["KVKZNTJXJ","CXPOHBEXV","OXRGCVBAZ","LTIXOOUBW","HNBLTLDPI","KQGSTBSER","JXAJBAJQE","QEPXFPZPP","XPPEVBQZJ"];
+ var list=["NORTH","GLOVE","VAULT","WIRE","LOCK","CODE","NIGHT","SAFE"];
+ var target="EAST";
+ var board=document.getElementById("board");
+ var cells=[];
+ var start=null;
+ rows.forEach(function(row,r){
+  row.split("").forEach(function(ch,c){
+   var b=document.createElement("button");
+   b.type="button";
+   b.className="cell";
+   b.textContent=ch;
+   b.setAttribute("role","gridcell");
+   b.setAttribute("aria-label",ch);
+   b.addEventListener("click",function(){pick(r,c);});
+   board.appendChild(b);
+   cells.push(b);
+  });
+ });
+ function at(r,c){return cells[r*9+c];}
+ function line(a,b){
+  var dr=b.r-a.r,dc=b.c-a.c,steps=Math.max(Math.abs(dr),Math.abs(dc));
+  if(!steps||dr%steps||dc%steps)return null;
+  var sr=dr/steps,sc=dc/steps;
+  if(Math.abs(sr)>1||Math.abs(sc)>1)return null;
+  var out=[];
+  for(var i=0;i<=steps;i++)out.push({r:a.r+sr*i,c:a.c+sc*i});
+  return out;
+ }
+ function clearOn(){cells.forEach(function(el){el.classList.remove("on","bad");});}
+ function pick(r,c){
+  if(!start){clearOn();start={r:r,c:c};at(r,c).classList.add("on");return;}
+  var path=line(start,{r:r,c:c});
+  start=null; clearOn();
+  if(!path)return;
+  var w=path.map(function(p){return rows[p.r][p.c];}).join("");
+  var rev=w.split("").reverse().join("");
+  var hit=null;
+  if(w===target||rev===target)hit=target;
+  else if(list.indexOf(w)>=0)hit=w;
+  else if(list.indexOf(rev)>=0)hit=rev;
+  if(!hit){
+   path.forEach(function(p){at(p.r,p.c).classList.add("bad");});
+   setTimeout(function(){path.forEach(function(p){at(p.r,p.c).classList.remove("bad");});},400);
+   return;
+  }
+  path.forEach(function(p){at(p.r,p.c).classList.add("hit");});
+  if(hit===target){
+   var drop=document.getElementById("drop");
+   drop.hidden=false;
+   drop.textContent="EAST. Piece for the week: E.";
+  }else{
+   var chip=document.querySelector('#list span[data-w="'+hit+'"]');
+   if(chip)chip.classList.add("got");
+  }
+ }
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));

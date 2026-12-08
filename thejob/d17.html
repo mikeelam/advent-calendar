@@ -63,21 +63,61 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.log{display:grid;grid-template-columns:5.2rem repeat(3,minmax(0,1fr));gap:.35rem;align-items:center}
+.log .h{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center}
+.mark{min-height:2.9rem;font:inherit;font-size:1.2rem;background:var(--ink);color:var(--amber);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mark:focus-visible{outline:none;border-color:var(--amber)}
+.drop{margin:.9rem 0 0;color:var(--green);letter-spacing:.06em}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>17</b> / 25</span><span>THURSDAY</span></div>
 <h1>Day 17</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">One word was typed twice. Every word was also shifted forward one letter.</p></div>
-<div class="card"><h2>List</h2><ul><li>opsui</li><li>ijohf</li><li>bmbsn</li><li>cpmu</li><li>mbnq</li><li>bmbsn</li><li>hmpwf</li></ul></div>
+<div class="fade"><p class="lead">Night-shift log. Exactly one device was tripped at two different checks. Name that device.</p></div>
+<div class="card"><h2>Clues</h2><ul><li>Exactly one device was tripped twice. Every other device was tripped once.</li><li>The Door was quiet at midnight and at 2 AM.</li><li>The Window was quiet at 10 PM and at 2 AM.</li><li>The Safe was quiet at 10 PM and at midnight.</li><li>Two devices were tripped at 10 PM. Two were tripped at midnight.</li></ul></div>
+<div class="card" id="grid"><h2>Log</h2><p>Tap a cell: blank, then tripped, then quiet.</p><div class="log" id="log"></div><p class="drop" id="found" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the first letter of the word that appears twice.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h17a">Hint 1</button><div class="hidden-content" id="h17a"><p>Walk each group back one letter. Then one decoded word appears twice.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h17b">Hint 2</button><div class="hidden-content" id="h17b"><p>Decode before you cross anything off. The word that remains twice has a first letter. That letter is the piece. I am not naming the word.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h17c">Show answer</button><div class="hidden-content" id="h17c"><p>Fine. Alarm is in the list twice. Piece for the week: A. I watched you read past it.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h17a">Hint 1</button><div class="hidden-content" id="h17a"><p>Mark quiet where a clue says quiet. A device that is quiet twice was tripped at the remaining check.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h17b">Hint 2</button><div class="hidden-content" id="h17b"><p>Door, Window, and Safe each have only one check left. The device in both crowded checks is the one that was tripped twice. The piece is that device's first letter. I am not pointing.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h17c">Show answer</button><div class="hidden-content" id="h17c"><p>Fine. Alarm is in the list twice. Piece for the week: A. I watched you read past it.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 17</span></footer>
 </div>
 <script>
 (function(){
+ var devices=['door','window','alarm','safe'];
+ var labels={door:'Door',window:'Window',alarm:'Alarm',safe:'Safe'};
+ var times=['10 PM','Midnight','2 AM'];
+ var glyph=['·','✓','✗'];
+ var word=['unmarked','tripped','quiet'];
+ var grid={door:[0,0,0],window:[0,0,0],alarm:[0,0,0],safe:[0,0,0]};
+ var want={door:[1,2,2],window:[2,1,2],alarm:[1,1,2],safe:[2,2,1]};
+ var log=document.getElementById('log');
+ function paint(){
+  log.textContent='';
+  var blank=document.createElement('div');
+  log.appendChild(blank);
+  times.forEach(function(t){var h=document.createElement('div');h.className='h';h.textContent=t;log.appendChild(h);});
+  devices.forEach(function(d){
+   var name=document.createElement('div');
+   name.textContent=labels[d];
+   log.appendChild(name);
+   grid[d].forEach(function(v,i){
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='mark';
+    b.textContent=glyph[v];
+    b.setAttribute('aria-label',labels[d]+' at '+times[i]+', '+word[v]);
+    b.addEventListener('click',function(){grid[d][i]=(grid[d][i]+1)%3;paint();});
+    log.appendChild(b);
+   });
+  });
+  var ok=devices.every(function(d){return grid[d].every(function(v,i){return v===want[d][i];});});
+  var found=document.getElementById('found');
+  if(ok){found.hidden=false;found.textContent='ALARM. Piece for the week: A.';}
+  else{found.hidden=true;found.textContent='';}
+ }
+ paint();
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));
