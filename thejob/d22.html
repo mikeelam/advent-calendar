@@ -63,21 +63,54 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.row{display:flex;flex-wrap:wrap;gap:4px;min-height:1.1rem;margin:.35rem 0 .7rem}
+.lamp{width:8px;height:8px;border-radius:50%;background:var(--amber);display:block}
+.row.next{min-height:2.2rem}
+.stepper{display:flex;gap:.45rem}
+.stepper button{flex:1;min-height:3.1rem;font:inherit;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stepper button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
+.count{margin:.7rem 0 0;color:var(--dim)}
+.drop{margin:.4rem 0 0;color:var(--green);letter-spacing:.04em}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>22</b> / 25</span><span>TUESDAY</span></div>
 <h1>Day 22</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">The next number, written in binary. This is not a vault digit, and it is not a piece.</p></div>
-<div class="card"><h2>Sequence</h2><p class="cipher">10    100    1000    10000    ?</p></div>
+<div class="fade"><p class="lead">Each row of lights doubles. This is not a vault digit, and it is not a piece.</p></div>
+<div class="card"><h2>Server lights</h2><div id="rows"></div><p>Next row</p><div class="row next" id="next"></div><div class="stepper"><button type="button" id="add">Add one</button><button type="button" id="add10">Add ten</button><button type="button" id="clear">Clear</button></div><p class="count" id="count"></p><p class="drop" id="found" hidden></p></div>
 <div class="card"><h2>Note</h2><p>No piece today. The vault wants the four digits, in the order you found them.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h22a">Hint 1</button><div class="hidden-content" id="h22a"><p>Read them as ordinary numbers. Each is the one before it, with a zero added on the right.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h22b">Hint 2</button><div class="hidden-content" id="h22b"><p>In ordinary numbers those are doubles. Take the last one and multiply by two. That product is the answer. Not a vault digit. No piece. The arithmetic is yours.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h22c">Show answer</button><div class="hidden-content" id="h22c"><p>Really? Fine. Sixteen doubled is thirty-two. Not a vault digit, and there is no piece. Stop looking for one.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h22a">Hint 1</button><div class="hidden-content" id="h22a"><p>Count the lights in a row, then the next row. The same thing happens every time.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h22b">Hint 2</button><div class="hidden-content" id="h22b"><p>The next row is the last row, twice. That number is the answer. Not a vault digit. No piece. The arithmetic is yours.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h22c">Show answer</button><div class="hidden-content" id="h22c"><p>Really? Fine. Sixteen doubled is thirty-two. Not a vault digit, and there is no piece. Stop looking for one.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 22</span></footer>
 </div>
 <script>
 (function(){
+ function lamps(n, host){
+  host.textContent='';
+  for(var i=0;i<n;i++){var s=document.createElement('i');s.className='lamp';host.appendChild(s);}
+ }
+ var rows=document.getElementById('rows');
+ [2,4,8,16].forEach(function(n){
+  var row=document.createElement('div');
+  row.className='row';
+  lamps(n, row);
+  rows.appendChild(row);
+ });
+ var count=0;
+ var next=document.getElementById('next');
+ var found=document.getElementById('found');
+ var label=document.getElementById('count');
+ function paint(){
+  lamps(count, next);
+  label.textContent=count?('Lights: '+count):'';
+  if(count===32){found.hidden=false;found.textContent='32. Not a vault digit, and there is no piece.';}
+  else{found.hidden=true;found.textContent='';}
+ }
+ document.getElementById('add').addEventListener('click',function(){if(count<40)count++;paint();});
+ document.getElementById('add10').addEventListener('click',function(){count=Math.min(40,count+10);paint();});
+ document.getElementById('clear').addEventListener('click',function(){count=0;paint();});
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));

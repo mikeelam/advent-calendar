@@ -63,22 +63,62 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.dial{display:flex;flex-direction:column;gap:.35rem;align-items:stretch}
+.dial button{min-height:2.8rem;font:inherit;font-size:1.15rem;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dial button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
+.num{text-align:center;font-size:1.7rem;color:var(--amber);line-height:1.2;border:1px solid var(--line);background:var(--ink);padding:.35rem 0}
+.clue{font-size:.68rem;line-height:1.35;color:var(--dim);text-align:center;margin:0}
+.drop{margin:.9rem 0 0;color:var(--green);letter-spacing:.08em;text-align:center}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>21</b> / 25</span><span>MONDAY</span></div>
 <h1>Day 21</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">One letter. Then the week.</p></div>
-<div class="card"><h2>Question</h2><p>Start at alphabet position 2. Move forward two places. That letter is the piece.</p></div>
+<div class="fade"><p class="lead">One letter. Then the week. Four dials on the briefcase. The card inside is the piece.</p></div>
+<div class="card"><h2>Briefcase</h2><div class="dials" id="dials"></div><p class="drop" id="found" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the letter itself. Then put all seven pieces in day order.</p></div>
 <div class="card"><h2>Payout</h2><p>End of week three. Put the seven pieces in day order. Crack the word and the weekly cut is yours: a $25 PlayStation gift card, already secured. Give Dad the word and he'll hand over the code.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h21a">Hint 1</button><div class="hidden-content" id="h21a"><p>A is position 1. Find position 2, then move two places past that letter.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h21b">Hint 2</button><div class="hidden-content" id="h21b"><p>Position 2 is a letter. Move two past it. That landing letter is the piece. Then the seven pieces, earliest day first, are two short words. I am not saying the letter or the words.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h21c">Show answer</button><div class="hidden-content" id="h21c"><p>I&#x27;m not angry, just disappointed. Two after B is D. That is the piece. The week spells GO AHEAD. Bring Dad that. In order: G, O, A, H, E, A, D.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h21a">Hint 1</button><div class="hidden-content" id="h21a"><p>Each dial is a count, not a guess. Day 4's word, then the measuring word, then the door part, then how many weekly cuts include today.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h21b">Hint 2</button><div class="hidden-content" id="h21b"><p>Count the letters in each named word. The last dial is the number of weeks that have paid out, and today counts. The card inside is one letter. That letter is the piece. I am not reading the card.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h21c">Show answer</button><div class="hidden-content" id="h21c"><p>I&#x27;m not angry, just disappointed. Two after B is D. That is the piece. The week spells GO AHEAD. Bring Dad that. In order: G, O, A, H, E, A, D.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 21</span></footer>
 </div>
 <script>
 (function(){
+ var clues=['Letters in DRAWER (day 4)','Letters in RULER','Letters in HINGE','Payouts so far, counting today'];
+ var dials=[0,0,0,0];
+ var root=document.getElementById('dials');
+ function paint(){
+  root.textContent='';
+  dials.forEach(function(n,i){
+   var col=document.createElement('div');
+   col.className='dial';
+   var up=document.createElement('button');
+   up.type='button';
+   up.textContent='▲';
+   up.setAttribute('aria-label','Dial '+(i+1)+' up');
+   up.addEventListener('click',function(){dials[i]=(dials[i]+1)%10;paint();});
+   var num=document.createElement('div');
+   num.className='num';
+   num.textContent=String(n);
+   var down=document.createElement('button');
+   down.type='button';
+   down.textContent='▼';
+   down.setAttribute('aria-label','Dial '+(i+1)+' down');
+   down.addEventListener('click',function(){dials[i]=(dials[i]+9)%10;paint();});
+   var clue=document.createElement('p');
+   clue.className='clue';
+   clue.textContent=clues[i];
+   col.appendChild(up); col.appendChild(num); col.appendChild(down); col.appendChild(clue);
+   root.appendChild(col);
+  });
+  var found=document.getElementById('found');
+  if(dials.join('')==='6553'){found.hidden=false;found.textContent='D. Piece for the week: D.';}
+  else{found.hidden=true;found.textContent='';}
+ }
+ paint();
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));
