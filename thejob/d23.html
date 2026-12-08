@@ -63,15 +63,17 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
-.maze{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;touch-action:none;margin-top:.3rem}
-.sq{aspect-ratio:1;position:relative;background:#0e131b;border-radius:2px}
-.sq.wall{background:#07090d;border:1px solid #161c26}
-.sq.floor{background:#1a2230;border:1px solid #2c3848}
-.sq.alarming{background:#3a1418;border-color:var(--red)}
-.sq .tag{position:absolute;left:2px;top:1px;font-size:.5rem;letter-spacing:.06em;color:var(--dim)}
-.sq .you{position:absolute;inset:22%;border-radius:50%;background:var(--amber)}
-.ticks{position:absolute;right:2px;bottom:2px;display:flex;gap:1px}
-.ticks i{width:2px;height:7px;background:#e6edf3;display:block}
+.maze{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:1px;touch-action:none;margin-top:.3rem;background:#6b2430;padding:1px}
+.sq{aspect-ratio:1;position:relative;background:#0c1016}
+.sq.wall{background:#07080c}
+.sq.floor{background:#121820}
+.sq.entry{box-shadow:inset 3px 0 0 #30a46c}
+.sq.exit{box-shadow:inset 0 0 0 2px #30a46c}
+.sq.laser::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#e5484d;box-shadow:0 0 6px #e5484d}
+.sq.alarming{background:#3a1418}
+.sq .you{position:absolute;inset:30%;background:#e6edf3}
+.ticks{position:absolute;left:2px;bottom:1px;display:flex;gap:1px}
+.ticks i{width:2px;height:8px;background:#f5b93a;display:block}
 .pad{display:grid;grid-template-columns:repeat(3,3rem);grid-template-rows:repeat(3,3rem);gap:.35rem;justify-content:center;margin-top:.9rem}
 .pad button{font:inherit;font-size:1.2rem;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pad button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
@@ -89,25 +91,27 @@ a{color:var(--amber)}
 <h1>Day 23</h1>
 <span class="codename">2026 &middot; north</span>
 <div class="fade"><p class="lead">Laser grid. Count the scratches on the only safe path. That number is a vault digit. The fourth. There is no piece.</p></div>
-<div class="card"><h2>Floor</h2><p>A red room sends you back. Count only the scratches on the path that reaches the exit.</p><div class="maze" id="maze" aria-label="Laser grid"></div><div class="pad" id="pad"><button type="button" id="go-n" data-dr="-1" data-dc="0" aria-label="North">&#8593;</button><button type="button" id="go-w" data-dr="0" data-dc="-1" aria-label="West">&#8592;</button><button type="button" id="go-e" data-dr="0" data-dc="1" aria-label="East">&#8594;</button><button type="button" id="go-s" data-dr="1" data-dc="0" aria-label="South">&#8595;</button></div><div id="found" hidden></div></div>
+<div class="card"><h2>Grid</h2><p>A red beam sends you back. Count only the scratches on the path that reaches the exit.</p><div class="maze" id="maze" aria-label="Laser grid"></div><div class="pad" id="pad"><button type="button" id="go-n" data-dr="-1" data-dc="0" aria-label="North">&#8593;</button><button type="button" id="go-w" data-dr="0" data-dc="-1" aria-label="West">&#8592;</button><button type="button" id="go-e" data-dr="0" data-dc="1" aria-label="East">&#8594;</button><button type="button" id="go-s" data-dr="1" data-dc="0" aria-label="South">&#8595;</button></div><div id="found" hidden></div></div>
 <div class="card"><h2>Note</h2><p>No piece today. The vault wants the four digits, in the order you found them.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h23a">Hint 1</button><div class="hidden-content" id="h23a"><p>A red room sends you back to the last corner. Count the scratches only on the path that still reaches the exit.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h23b">Hint 2</button><div class="hidden-content" id="h23b"><p>From the way in, ignore the long hall across the top. One scratch on a floor square is one. The total on the path that reaches the exit is the vault digit. There is no piece. I am not totaling them.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h23c">Show answer</button><div class="hidden-content" id="h23c"><p>Fine. Three letters back. The last digit is six. No extra piece. Just the six.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h23a">Hint 1</button><div class="hidden-content" id="h23a"><p>A red beam sends you back to the last corner. A scratch beside a beam is a dead end. It does not count.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h23b">Hint 2</button><div class="hidden-content" id="h23b"><p>The safe corridor folds: across, back, across, back. Count one scratch per marked square on the corridor that reaches the exit. That total is the vault digit. There is no piece. I am not totaling them.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h23c">Show answer</button><div class="hidden-content" id="h23c"><p>Fine. Three letters back. The last digit is six. No extra piece. Just the six.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 23</span></footer>
 </div>
 <script>
 (function(){
- var map=["#########","#S#.....#","#.#.###.#","#...#...#","###.#.#.#","#...#.#A#","#.#...#.#","#E....#.#","#########"];
- var marks={"2,1":1,"3,1":1,"3,2":1,"4,3":1,"5,3":1,"5,1":1};
+ var map=["###########","#S....#####","#####.#####","#.....#####","#A.########","##.......A#","#######.###","###.....###","###E#######","###########"];
+ var marks={"1,2":1,"1,5":1,"3,4":1,"5,3":1,"5,6":1,"7,5":1,"3,1":1,"5,8":1};
+ var cols=map[0].length;
  var maze=document.getElementById("maze");
  var squares=[];
  var start=null;
  map.forEach(function(row,r){
   row.split("").forEach(function(ch,c){
    var d=document.createElement("div");
-   d.className="sq "+(ch==="#"?"wall":"floor");
-   if(ch==="S"){var t=document.createElement("span");t.className="tag";t.textContent="IN";d.appendChild(t);start=[r,c];}
-   if(ch==="E"){var u=document.createElement("span");u.className="tag";u.textContent="OUT";d.appendChild(u);}
+   d.className="sq "+(ch==="#"?"wall":"floor")+(ch==="A"?" laser":"")+(ch==="S"?" entry":"")+(ch==="E"?" exit":"");
+   if(ch==="S")start=[r,c];
+   if(ch==="A")d.setAttribute("aria-label","Laser");
+   if(ch==="E")d.setAttribute("aria-label","Exit");
    var n=marks[r+","+c]||0;
    if(n){var ticks=document.createElement("span");ticks.className="ticks";ticks.setAttribute("aria-hidden","true");for(var i=0;i<n;i++){var mark=document.createElement("i");ticks.appendChild(mark);}d.appendChild(ticks);}
    maze.appendChild(d);
@@ -129,7 +133,7 @@ a{color:var(--amber)}
  }
  function draw(){
   var cur=trail[trail.length-1];
-  squares[cur[0]*9+cur[1]].appendChild(you);
+  squares[cur[0]*cols+cur[1]].appendChild(you);
   if(ch(cur)==="E"){
    var box=document.getElementById("found");
    box.hidden=false;
@@ -142,7 +146,7 @@ a{color:var(--amber)}
   var nxt=[cur[0]+dr,cur[1]+dc];
   if(!open(nxt))return;
   if(ch(nxt)==="A"){
-   var cell=squares[nxt[0]*9+nxt[1]];
+   var cell=squares[nxt[0]*cols+nxt[1]];
    cell.classList.add("alarming");
    setTimeout(function(){cell.classList.remove("alarming");},450);
    while(trail.length>1&&degree(trail[trail.length-1])<3)trail.pop();
