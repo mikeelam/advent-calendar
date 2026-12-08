@@ -63,21 +63,48 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.who{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem 0;border-top:1px solid var(--line)}
+.who:first-of-type{border-top:0;padding-top:0}
+.who p{margin:0}
+.mark{width:3.1rem;height:3.1rem;flex:0 0 auto;font:inherit;font-size:1.35rem;background:var(--ink);color:var(--amber);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mark:focus-visible{outline:none;border-color:var(--amber)}
+.drop{margin:.85rem 0 0;color:var(--green);letter-spacing:.06em}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>11</b> / 25</span><span>FRIDAY</span></div>
 <h1>Day 11</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">Exactly one of them is telling the truth. Name that person.</p></div>
+<div class="fade"><p class="lead">Exactly one of them is telling the truth. Name that person. Tap a mark until it says true or false.</p></div>
 <div class="card"><h2>Statements</h2><ul><li>Ada: Bo is lying.</li><li>Bo: the key is in the red box.</li><li>Cai: the key is in the red box.</li></ul></div>
+<div class="card" id="grid"><h2>Today</h2><p>✓ true. ✗ false.</p><div class="who"><p>Ada</p><button type="button" class="mark" data-who="ada" aria-label="Ada, unmarked">·</button></div><div class="who"><p>Bo</p><button type="button" class="mark" data-who="bo" aria-label="Bo, unmarked">·</button></div><div class="who"><p>Cai</p><button type="button" class="mark" data-who="cai" aria-label="Cai, unmarked">·</button></div><p class="drop" id="who" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the initial of the person telling the truth.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h11a">Hint 1</button><div class="hidden-content" id="h11a"><p>Exactly one statement is true. Bo and Cai say the same thing about the box. Test that claim both ways.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h11b">Hint 2</button><div class="hidden-content" id="h11b"><p>Bo and Cai cannot both be the single truth-teller, so their claim is false. The remaining person is the one who is right. The piece is that initial. I am not pointing.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h11c">Show answer</button><div class="hidden-content" id="h11c"><p>Really? Fine. Ada is the only one telling the truth. Piece for the week: A. Her initial. I should not have to say initial.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h11a">Hint 1</button><div class="hidden-content" id="h11a"><p>Bo and Cai say the same thing. They cannot both be the one truth.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h11b">Hint 2</button><div class="hidden-content" id="h11b"><p>Mark their claim false. The person who said that claim was a lie is the one telling the truth. The piece is that initial. I am not pointing.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h11c">Show answer</button><div class="hidden-content" id="h11c"><p>Really? Fine. Ada is the only one telling the truth. Piece for the week: A. Her initial. I should not have to say initial.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 11</span></footer>
 </div>
 <script>
 (function(){
+ var marks={ada:0,bo:0,cai:0};
+ var glyph=["·","✓","✗"];
+ var word=["unmarked","true","false"];
+ document.getElementById("grid").addEventListener("click",function(e){
+  var b=e.target.closest(".mark");
+  if(!b)return;
+  var who=b.getAttribute("data-who");
+  marks[who]=(marks[who]+1)%3;
+  b.textContent=glyph[marks[who]];
+  b.setAttribute("aria-label",who.charAt(0).toUpperCase()+who.slice(1)+", "+word[marks[who]]);
+  var drop=document.getElementById("who");
+  if(marks.ada===1&&marks.bo===2&&marks.cai===2){
+   drop.hidden=false;
+   drop.textContent="ADA. Piece for the week: A.";
+  }else{
+   drop.hidden=true;
+   drop.textContent="";
+  }
+ });
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));
