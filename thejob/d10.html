@@ -63,21 +63,115 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.maze{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;touch-action:none;margin-top:.4rem}
+.sq{aspect-ratio:1;position:relative;background:#0e131b;border-radius:2px}
+.sq.wall{background:#07090d;border:1px solid #161c26}
+.sq.floor{background:#1a2230;border:1px solid #2c3848}
+.sq.alarming{background:#3a1418;border-color:var(--red)}
+.sq .tag{position:absolute;left:3px;top:2px;font-size:.55rem;letter-spacing:.08em;color:var(--dim)}
+.sq .you{position:absolute;inset:18%;border-radius:50%;background:var(--amber)}
+.pad{display:grid;grid-template-columns:repeat(3,3.1rem);grid-template-rows:repeat(3,3.1rem);gap:.35rem;justify-content:center;margin-top:1rem}
+.pad button{font:inherit;font-size:1.25rem;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pad button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
+#go-n{grid-column:2;grid-row:1}
+#go-w{grid-column:1;grid-row:2}
+#go-e{grid-column:3;grid-row:2}
+#go-s{grid-column:2;grid-row:3}
+.drop{margin:.85rem 0 0;color:var(--green);letter-spacing:.06em}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>10</b> / 25</span><span>THURSDAY</span></div>
 <h1>Day 10</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">Each word was flipped. Then every letter took three steps.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">PDUN WKH HUDVH</p></div>
+<div class="fade"><p class="lead">Safehouse floor. Way in to way out. A wrong room flashes and throws you back. The stencil is on the exit, and it stays blank until you are standing there.</p></div>
+<div class="card"><h2>Floor plan</h2><div class="maze" id="maze" aria-label="Safehouse floor"></div><div class="pad" id="pad"><button type="button" id="go-n" data-dr="-1" data-dc="0" aria-label="North">&#8593;</button><button type="button" id="go-w" data-dr="0" data-dc="-1" aria-label="West">&#8592;</button><button type="button" id="go-e" data-dr="0" data-dc="1" aria-label="East">&#8594;</button><button type="button" id="go-s" data-dr="1" data-dc="0" aria-label="South">&#8595;</button></div><p class="drop" id="door" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the first letter of your answer.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h10a">Hint 1</button><div class="hidden-content" id="h10a"><p>Walk every letter back three. Then flip each word so it reads forward. A wraps around from the end.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h10b">Hint 2</button><div class="hidden-content" id="h10b"><p>Letters first, then flip the words. The piece is the first letter of the first restored word. That word is a verb. The last word is what it acts on. Finish it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h10c">Show answer</button><div class="hidden-content" id="h10c"><p>Three steps back. Erase the mark. Piece for the week: E.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h10a">Hint 1</button><div class="hidden-content" id="h10a"><p>Stay on the open floor. A red room sends you back to the last corner.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h10b">Hint 2</button><div class="hidden-content" id="h10b"><p>From the door you came in, keep to the corridor that still has a way forward. The stencil is on the exit, not on the walls. The piece is the first letter of the first word. I am not reading it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h10c">Show answer</button><div class="hidden-content" id="h10c"><p>Three steps back. Erase the mark. Piece for the week: E.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 10</span></footer>
 </div>
 <script>
 (function(){
+ var map=["########","#S#....#","#.#.##.#","#...#A.#","###.#.##","#....A.#","#.##.#.#","#E...#.#","########"];
+ var maze=document.getElementById("maze");
+ var squares=[];
+ var start=null;
+ map.forEach(function(row,r){
+  row.split("").forEach(function(ch,c){
+   var d=document.createElement("div");
+   d.className="sq "+(ch==="#"?"wall":"floor");
+   if(ch==="S"){var t=document.createElement("span");t.className="tag";t.textContent="IN";d.appendChild(t);start=[r,c];}
+   if(ch==="E"){var u=document.createElement("span");u.className="tag";u.textContent="OUT";d.appendChild(u);}
+   maze.appendChild(d);
+   squares.push(d);
+  });
+ });
+ var you=document.createElement("div");
+ you.className="you";
+ you.setAttribute("aria-label","You");
+ var trail=[start];
+ function ch(p){return map[p[0]][p[1]];}
+ function open(p){
+  if(p[0]<0||p[1]<0||p[0]>=map.length||p[1]>=map[0].length)return false;
+  return ch(p)!=="#";
+ }
+ function degree(p){
+  var n=0;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){if(open([p[0]+d[0],p[1]+d[1]]))n++;});
+  return n;
+ }
+ function draw(){
+  var cur=trail[trail.length-1];
+  squares[cur[0]*8+cur[1]].appendChild(you);
+  var door=document.getElementById("door");
+  if(ch(cur)==="E"){
+   door.hidden=false;
+   door.textContent="ERASE THE MARK. Piece for the week: E.";
+  }
+ }
+ function step(dr,dc){
+  var cur=trail[trail.length-1];
+  if(ch(cur)==="E")return;
+  var nxt=[cur[0]+dr,cur[1]+dc];
+  if(!open(nxt))return;
+  if(ch(nxt)==="A"){
+   var cell=squares[nxt[0]*8+nxt[1]];
+   cell.classList.add("alarming");
+   setTimeout(function(){cell.classList.remove("alarming");},450);
+   while(trail.length>1&&degree(trail[trail.length-1])<3)trail.pop();
+   draw();
+   return;
+  }
+  var prev=trail.length>1?trail[trail.length-2]:null;
+  if(prev&&prev[0]===nxt[0]&&prev[1]===nxt[1])trail.pop();
+  else trail.push(nxt);
+  draw();
+ }
+ draw();
+ document.getElementById("pad").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+  step(Number(b.getAttribute("data-dr")),Number(b.getAttribute("data-dc")));
+ });
+ document.addEventListener("keydown",function(e){
+  var mapk={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+  if(!mapk[e.key])return;
+  e.preventDefault();
+  step(mapk[e.key][0],mapk[e.key][1]);
+ });
+ var touch=null;
+ maze.addEventListener("touchstart",function(e){var t=e.changedTouches[0];touch={x:t.clientX,y:t.clientY};},{passive:true});
+ maze.addEventListener("touchend",function(e){
+  if(!touch)return;
+  var t=e.changedTouches[0];
+  var dx=t.clientX-touch.x,dy=t.clientY-touch.y;
+  touch=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  if(Math.abs(dx)>Math.abs(dy))step(0,dx>0?1:-1);
+  else step(dy>0?1:-1,0);
+ },{passive:true});
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));

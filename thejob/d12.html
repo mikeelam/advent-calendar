@@ -63,21 +63,107 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:18.5rem;margin:.35rem auto 0;touch-action:manipulation}
+.tile{aspect-ratio:1;background:#1a2230;border:1px solid var(--line);padding:0;border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.tile.empty{background:transparent;border-style:dashed;cursor:default}
+.tile:focus-visible{outline:none;border-color:var(--amber)}
+.pad{display:grid;grid-template-columns:repeat(3,3.1rem);grid-template-rows:repeat(3,3.1rem);gap:.35rem;justify-content:center;margin-top:1rem}
+.pad button{font:inherit;font-size:1.25rem;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pad button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
+#go-n{grid-column:2;grid-row:1}
+#go-w{grid-column:1;grid-row:2}
+#go-e{grid-column:3;grid-row:2}
+#go-s{grid-column:2;grid-row:3}
+.drop{margin:.85rem 0 0;color:var(--green);letter-spacing:.14em;text-align:center}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>12</b> / 25</span><span>SATURDAY</span></div>
 <h1>Day 12</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">It measures. It is not a guess. The name moved forward one letter.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">SVMFS</p></div>
+<div class="fade"><p class="lead">It measures. It is not a guess. The drawing is in pieces. Slide a tile into the empty square. The name shows up when the picture is whole.</p></div>
+<div class="card"><h2>The drawing</h2><div class="tiles" id="tiles" aria-label="Sliding drawing"></div><div class="pad" id="pad"><button type="button" id="go-n" data-dr="-1" data-dc="0" aria-label="Slide down from above">&#8593;</button><button type="button" id="go-w" data-dr="0" data-dc="-1" aria-label="Slide right from the left">&#8592;</button><button type="button" id="go-e" data-dr="0" data-dc="1" aria-label="Slide left from the right">&#8594;</button><button type="button" id="go-s" data-dr="1" data-dc="0" aria-label="Slide up from below">&#8595;</button></div><p class="drop" id="label" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the first letter of your answer.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h12a">Hint 1</button><div class="hidden-content" id="h12a"><p>Walk each letter back one. Students keep one in a pencil case.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h12b">Hint 2</button><div class="hidden-content" id="h12b"><p>Five letters once you walk them back. Straight edge, not the pencil beside it. The piece is the first letter. I am not naming it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h12c">Show answer</button><div class="hidden-content" id="h12c"><p>It measures and it is not a guess. A ruler. Piece for the week: R.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h12a">Hint 1</button><div class="hidden-content" id="h12a"><p>Tap a tile next to the empty square. It slides in.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h12b">Hint 2</button><div class="hidden-content" id="h12b"><p>The ticks should form one straight edge. When the picture is whole, the label appears. The piece is the first letter of that label. I am not reading it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h12c">Show answer</button><div class="hidden-content" id="h12c"><p>It measures and it is not a guess. A ruler. Piece for the week: R.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 12</span></footer>
 </div>
 <script>
 (function(){
+ var board=[3,1,2,4,0,5,6,7,8];
+ var root=document.getElementById("tiles");
+ function picture(id){
+  var col=id%3,row=(id/3)|0,ticks="",x;
+  for(x=40;x<=236;x+=14){
+   var h=((x-40)%42===0)?26:12;
+   ticks+='<line x1="'+x+'" y1="122" x2="'+x+'" y2="'+(122+h)+'" stroke="#f5b93a" stroke-width="2"/>';
+  }
+  return '<svg viewBox="'+(col*96)+' '+(row*96)+' 96 96" width="100%" height="100%" aria-hidden="true"><rect x="18" y="18" width="252" height="252" fill="none" stroke="#e6edf3" stroke-width="3"/><rect x="32" y="116" width="196" height="46" fill="none" stroke="#f5b93a" stroke-width="3"/>'+ticks+'<circle cx="52" cy="139" r="6" fill="none" stroke="#f5b93a" stroke-width="2"/></svg>';
+ }
+ function gap(){return board.indexOf(8);}
+ function render(){
+  root.textContent="";
+  board.forEach(function(id){
+   if(id===8){
+    var e=document.createElement("div");
+    e.className="tile empty";
+    e.setAttribute("aria-label","Empty square");
+    root.appendChild(e);
+    return;
+   }
+   var b=document.createElement("button");
+   b.type="button";
+   b.className="tile";
+   b.dataset.id=String(id);
+   b.setAttribute("aria-label","Tile");
+   b.innerHTML=picture(id);
+   root.appendChild(b);
+  });
+  var done=board.join("")==="012345678";
+  var label=document.getElementById("label");
+  if(done){label.hidden=false;label.textContent="RULER. Piece for the week: R.";}
+ }
+ function slide(dr,dc){
+  if(board.join("")==="012345678")return;
+  var g=gap(),r=(g/3)|0,c=g%3,nr=r+dr,nc=c+dc;
+  if(nr<0||nc<0||nr>2||nc>2)return;
+  var j=nr*3+nc;
+  board[g]=board[j];
+  board[j]=8;
+  render();
+ }
+ render();
+ root.addEventListener("click",function(e){
+  var b=e.target.closest(".tile");
+  if(!b||b.classList.contains("empty"))return;
+  var i=board.indexOf(Number(b.dataset.id));
+  var g=gap();
+  var dr=((i/3)|0)-((g/3)|0),dc=(i%3)-(g%3);
+  if(Math.abs(dr)+Math.abs(dc)!==1)return;
+  slide(dr,dc);
+ });
+ document.getElementById("pad").addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b)return;
+  slide(Number(b.getAttribute("data-dr")),Number(b.getAttribute("data-dc")));
+ });
+ document.addEventListener("keydown",function(e){
+  var mapk={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+  if(!mapk[e.key])return;
+  e.preventDefault();
+  slide(mapk[e.key][0],mapk[e.key][1]);
+ });
+ var touch=null;
+ root.addEventListener("touchstart",function(e){var t=e.changedTouches[0];touch={x:t.clientX,y:t.clientY};},{passive:true});
+ root.addEventListener("touchend",function(e){
+  if(!touch)return;
+  var t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;
+  touch=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  if(Math.abs(dx)>Math.abs(dy))slide(0,dx>0?1:-1);
+  else slide(dy>0?1:-1,0);
+ },{passive:true});
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));
