@@ -63,21 +63,62 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.scene{width:100%;height:auto;display:block;background:#070a0e;border:1px solid var(--line);touch-action:manipulation}
+.note-hit{cursor:pointer}
+.drop{margin:.9rem 0 0;color:var(--green);letter-spacing:.06em}
+.drop[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>16</b> / 25</span><span>WEDNESDAY</span></div>
 <h1>Day 16</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">Each word was flipped. Then every letter took one step.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">TUFQ CBDL UIF PO</p></div>
+<div class="fade"><p class="lead">I left a note. Night, the back steps, too much lying around. Find the note and read it.</p></div>
+<div class="card"><h2>Back steps</h2><svg class="scene" id="scene" viewBox="0 0 360 340" role="img" aria-label="Back steps at night">
+<rect width="360" height="340" fill="#070a0e"/>
+<rect y="36" width="360" height="92" fill="#141b26"/>
+<rect x="24" y="52" width="58" height="76" fill="#0c1016" stroke="#8b96a8" stroke-width="2"/>
+<circle cx="70" cy="92" r="3" fill="#f5b93a"/>
+<rect x="248" y="58" width="46" height="32" fill="#0c1016" stroke="#3a4454"/>
+<line x1="271" y1="58" x2="271" y2="90" stroke="#3a4454"/>
+<line x1="248" y1="74" x2="294" y2="74" stroke="#3a4454"/>
+<rect x="16" y="128" width="328" height="36" fill="#1c2430"/>
+<rect x="36" y="164" width="288" height="36" fill="#18202b"/>
+<rect x="56" y="200" width="248" height="36" fill="#141b24"/>
+<rect y="236" width="360" height="104" fill="#0e1318"/>
+<rect x="8" y="128" width="6" height="140" fill="#2a3340"/>
+<rect x="346" y="128" width="6" height="140" fill="#2a3340"/>
+<ellipse cx="292" cy="146" rx="22" ry="8" fill="#243040" stroke="#8b96a8"/>
+<rect x="278" y="118" width="28" height="28" fill="#1a2830"/>
+<path d="M284 122 q8 -18 16 0" stroke="#3d6b48" stroke-width="2" fill="none"/>
+<path d="M292 120 q6 -16 4 2" stroke="#2f6a45" stroke-width="2" fill="none"/>
+<path d="M78 214 q10 8 6 16 q-8 2 -14 -4 q-2 -10 8 -12z" fill="#2a241c" stroke="#6b5a42"/>
+<path d="M96 216 q12 6 8 16 q-10 2 -16 -6 q-2 -8 8 -10z" fill="#241e18" stroke="#6b5a42"/>
+<ellipse cx="78" cy="278" rx="26" ry="16" fill="none" stroke="#3d4a3a" stroke-width="3"/>
+<ellipse cx="78" cy="278" rx="14" ry="8" fill="none" stroke="#3d4a3a" stroke-width="2"/>
+<path d="M104 270 q40 8 28 24" stroke="#3d4a3a" stroke-width="3" fill="none"/>
+<rect x="236" y="248" width="78" height="52" fill="#1a2230" stroke="#8b96a8" stroke-width="2"/>
+<line x1="236" y1="266" x2="314" y2="266" stroke="#8b96a8"/>
+<ellipse cx="210" cy="286" rx="16" ry="10" fill="none" stroke="#5c6a78" stroke-width="2"/>
+<line x1="210" y1="276" x2="210" y2="258" stroke="#5c6a78" stroke-width="2"/>
+<g transform="rotate(-8 132 178)">
+<rect x="116" y="170" width="30" height="18" fill="#d9d0bc" stroke="#8a8170"/>
+<path d="M120 175 h18 M120 180 h12" stroke="#b7ad9a" stroke-width="1"/>
+</g>
+<rect id="note" class="note-hit" x="102" y="156" width="64" height="56" fill="#fff" fill-opacity="0" aria-label="A small slip of paper"/>
+</svg><p class="drop" id="found" hidden></p></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the first letter of your answer.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h16a">Hint 1</button><div class="hidden-content" id="h16a"><p>Walk every letter back one. Then flip each word so it reads forward.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h16b">Hint 2</button><div class="hidden-content" id="h16b"><p>Letters first, then flip the words. The piece is the first letter of the first restored word. The last word is one syllable. I am not saying it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h16c">Show answer</button><div class="hidden-content" id="h16c"><p>One step. Backward. On the back step. Piece for the week: O.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h16a">Hint 1</button><div class="hidden-content" id="h16a"><p>It is paper. Not a boot, not the hose, not the crate.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h16b">Hint 2</button><div class="hidden-content" id="h16b"><p>Middle step, toward the door. The piece is the first letter of the first word on the note. I am not reading it.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h16c">Show answer</button><div class="hidden-content" id="h16c"><p>One step. Backward. On the back step. Piece for the week: O.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 16</span></footer>
 </div>
 <script>
 (function(){
+ document.getElementById('note').addEventListener('click',function(){
+  var box=document.getElementById('found');
+  box.hidden=false;
+  box.textContent='ON THE BACK STEP. Piece for the week: O.';
+ });
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));

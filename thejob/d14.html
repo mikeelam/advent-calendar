@@ -63,22 +63,102 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.cams{display:flex;flex-direction:column;gap:.85rem}
+.cam{width:100%;height:auto;display:block;background:#0c1016;border:1px solid var(--line);touch-action:manipulation}
+.cap{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:.4rem 0 0}
+.ring{opacity:0;pointer-events:none}
+.ring.on{opacity:1}
+.kicker{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:0 0 .35rem}
+.big{font-size:2rem;line-height:1;color:var(--amber);letter-spacing:.08em;margin:0 0 .45rem}
+#found{margin-top:.9rem}
+#found[hidden]{display:none}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>14</b> / 25</span><span>MONDAY</span></div>
 <h1>Day 14</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">A slightly longer step, and the words are backwards. You can finish this today. The number in the message is a vault digit. The third.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">H TMIGI SRI. MW HMKMX XLMVH</p></div>
+<div class="fade"><p class="lead">You can finish this today. Two frames from the vault. Three things changed. One change is a vault digit. The third. One change is a letter.</p></div>
+<div class="card"><h2>CAM 03</h2><p>Tap each change. A ring means you have it.</p><div class="cams" id="cams">
+<figure>
+<svg class="cam" viewBox="0 0 360 210" role="img" aria-label="CAM 03 first frame">
+<rect width="360" height="210" fill="#0c1016"/>
+<rect y="26" width="360" height="136" fill="#171e28"/>
+<rect y="162" width="360" height="48" fill="#10161e"/>
+<rect x="46" y="64" width="78" height="108" rx="3" fill="#121820" stroke="#8b96a8" stroke-width="2"/>
+<circle cx="85" cy="114" r="24" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<circle cx="85" cy="114" r="4" fill="#f5b93a"/>
+<line x1="85" y1="94" x2="85" y2="134" stroke="#f5b93a" stroke-width="1.5"/>
+<line x1="65" y1="114" x2="105" y2="114" stroke="#f5b93a" stroke-width="1.5"/>
+<rect x="236" y="126" width="78" height="46" fill="#1a2230" stroke="#8b96a8" stroke-width="2"/>
+<line x1="236" y1="142" x2="314" y2="142" stroke="#8b96a8"/>
+<line x1="180" y1="26" x2="180" y2="46" stroke="#8b96a8" stroke-width="2"/>
+<rect x="164" y="46" width="32" height="8" fill="#2a3340"/>
+<circle cx="180" cy="68" r="16" fill="#f5b93a" opacity=".2"/>
+<circle cx="180" cy="68" r="7" fill="#f5b93a"/>
+<g opacity=".22" stroke="#000" stroke-width="1"><line x1="0" y1="40" x2="360" y2="40"/><line x1="0" y1="56" x2="360" y2="56"/><line x1="0" y1="72" x2="360" y2="72"/><line x1="0" y1="88" x2="360" y2="88"/><line x1="0" y1="104" x2="360" y2="104"/><line x1="0" y1="120" x2="360" y2="120"/><line x1="0" y1="136" x2="360" y2="136"/><line x1="0" y1="152" x2="360" y2="152"/><line x1="0" y1="168" x2="360" y2="168"/><line x1="0" y1="184" x2="360" y2="184"/></g>
+<text x="12" y="16" fill="#8b96a8" font-size="12" font-family="ui-monospace,monospace">CAM 03</text>
+<text x="268" y="16" fill="#8b96a8" font-size="12" font-family="ui-monospace,monospace">02:14:08</text>
+<circle class="ring" data-d="tally" cx="24" cy="92" r="20" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<circle class="ring" data-d="lamp" cx="180" cy="64" r="24" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<circle class="ring" data-d="mark" cx="300" cy="88" r="24" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<rect class="hot" data-d="tally" x="0" y="58" width="58" height="72" fill="#fff" fill-opacity="0"/>
+<rect class="hot" data-d="lamp" x="152" y="36" width="56" height="56" fill="#fff" fill-opacity="0"/>
+<rect class="hot" data-d="mark" x="270" y="60" width="64" height="58" fill="#fff" fill-opacity="0"/>
+</svg>
+<figcaption class="cap">Frame A</figcaption>
+</figure>
+<figure>
+<svg class="cam" viewBox="0 0 360 210" role="img" aria-label="CAM 03 second frame">
+<rect width="360" height="210" fill="#0c1016"/>
+<rect y="26" width="360" height="136" fill="#171e28"/>
+<rect y="162" width="360" height="48" fill="#10161e"/>
+<rect x="46" y="64" width="78" height="108" rx="3" fill="#121820" stroke="#8b96a8" stroke-width="2"/>
+<circle cx="85" cy="114" r="24" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<circle cx="85" cy="114" r="4" fill="#f5b93a"/>
+<line x1="85" y1="94" x2="85" y2="134" stroke="#f5b93a" stroke-width="1.5"/>
+<line x1="65" y1="114" x2="105" y2="114" stroke="#f5b93a" stroke-width="1.5"/>
+<rect x="236" y="126" width="78" height="46" fill="#1a2230" stroke="#8b96a8" stroke-width="2"/>
+<line x1="236" y1="142" x2="314" y2="142" stroke="#8b96a8"/>
+<line x1="180" y1="26" x2="180" y2="46" stroke="#8b96a8" stroke-width="2"/>
+<rect x="164" y="46" width="32" height="8" fill="#2a3340"/>
+<circle cx="180" cy="68" r="7" fill="#222833" stroke="#8b96a8" stroke-width="1.5"/>
+<g opacity=".22" stroke="#000" stroke-width="1"><line x1="0" y1="40" x2="360" y2="40"/><line x1="0" y1="56" x2="360" y2="56"/><line x1="0" y1="72" x2="360" y2="72"/><line x1="0" y1="88" x2="360" y2="88"/><line x1="0" y1="104" x2="360" y2="104"/><line x1="0" y1="120" x2="360" y2="120"/><line x1="0" y1="136" x2="360" y2="136"/><line x1="0" y1="152" x2="360" y2="152"/><line x1="0" y1="168" x2="360" y2="168"/><line x1="0" y1="184" x2="360" y2="184"/></g>
+<path d="M22 76 l2 30" stroke="#e8eef6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<path d="M288 74 v26 M288 74 h8 a13 13 0 0 1 0 26 h-8" stroke="#e8eef6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="12" y="16" fill="#8b96a8" font-size="12" font-family="ui-monospace,monospace">CAM 03</text>
+<text x="268" y="16" fill="#8b96a8" font-size="12" font-family="ui-monospace,monospace">02:14:08</text>
+<circle class="ring" data-d="tally" cx="24" cy="92" r="20" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<circle class="ring" data-d="lamp" cx="180" cy="64" r="24" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<circle class="ring" data-d="mark" cx="300" cy="88" r="24" fill="none" stroke="#f5b93a" stroke-width="2"/>
+<rect class="hot" data-d="tally" x="0" y="58" width="58" height="72" fill="#fff" fill-opacity="0"/>
+<rect class="hot" data-d="lamp" x="152" y="36" width="56" height="56" fill="#fff" fill-opacity="0"/>
+<rect class="hot" data-d="mark" x="270" y="60" width="64" height="58" fill="#fff" fill-opacity="0"/>
+</svg>
+<figcaption class="cap">Frame B</figcaption>
+</figure>
+</div><div id="found" hidden></div></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the letter named at the end of the message. The number is a vault digit. Then put all seven pieces in day order.</p></div>
 <div class="card"><h2>Payout</h2><p>End of week two. Put the seven pieces in day order. Crack the word and the weekly cut is yours: a $25 PlayStation gift card, already secured. Give Dad the word and he'll hand over the code.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h14a">Hint 1</button><div class="hidden-content" id="h14a"><p>Every letter moved forward four places. The words run backward. Spaces and the period stayed put.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h14b">Hint 2</button><div class="hidden-content" id="h14b"><p>Walk the letters back four, then read from the last word to the first. A number-word, then a piece letter that closes the week. Put the seven in order yourself. I am not saying the word.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h14c">Show answer</button><div class="hidden-content" id="h14c"><p>Fine. Back four. The third digit is one. Piece for the week: D. This week spells CLEARED. Bring Dad that. If you neglected the letters: C, L, E, A, R, E, D.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h14a">Hint 1</button><div class="hidden-content" id="h14a"><p>Three changes. Tap each one in either frame. A ring means you have it.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h14b">Hint 2</button><div class="hidden-content" id="h14b"><p>One change is scratches. Count them. That count is the vault digit. Another is a letter cut into the wall. That letter is the piece. I am not reading either.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h14c">Show answer</button><div class="hidden-content" id="h14c"><p>Fine. Back four. The third digit is one. Piece for the week: D. This week spells CLEARED. Bring Dad that. If you neglected the letters: C, L, E, A, R, E, D.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 14</span></footer>
 </div>
 <script>
 (function(){
+ var found={};
+ document.getElementById('cams').addEventListener('click',function(e){
+  var hot=e.target.closest('.hot');
+  if(!hot)return;
+  var id=hot.getAttribute('data-d');
+  found[id]=true;
+  document.querySelectorAll('.ring[data-d="'+id+'"]').forEach(function(r){r.classList.add('on');});
+  if(found.tally&&found.lamp&&found.mark){
+   var box=document.getElementById('found');
+   box.hidden=false;
+   box.innerHTML='<p class="kicker">Vault digit</p><p class="big">1</p><p>One scratch. Piece for the week: D.</p>';
+  }
+ });
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));

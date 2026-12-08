@@ -63,21 +63,84 @@ a{color:var(--amber)}
 @media(prefers-reduced-motion:no-preference){
 .fade{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+.deck{display:flex;gap:.6rem}
+.deck button{flex:1;min-height:3.15rem;font:inherit;font-size:.95rem;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.deck button:focus-visible{outline:none;border-color:var(--amber);color:var(--amber)}
+#rev{color:var(--amber);border-color:#6b5420}
+.meter{height:.45rem;margin:.85rem 0 .4rem;background:#0c1016;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--amber)}
+.meter span.run{width:100%;transition:width 3.8s linear}
+.kicker{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin:0 0 .35rem}
+.big{font-size:2rem;line-height:1;color:var(--amber);letter-spacing:.08em;margin:0 0 .45rem}
+#found{margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--line)}
+#found[hidden]{display:none}
+.mirror{display:inline-block;transform:scaleX(-1);color:#fff;margin:.35rem 0 0}
 </style>
 </head>
 <body><div class="wrap">
 <div class="stamp"><span>Drop <b>13</b> / 25</span><span>SUNDAY</span></div>
 <h1>Day 13</h1>
 <span class="codename">2026 &middot; north</span>
-<div class="fade"><p class="lead">One step, and the words are backwards. The number in the message is a vault digit. The second.</p></div>
-<div class="card"><h2>Ciphertext</h2><p class="cipher">F QJFDF TFWFO. JT EJHJU TFDPOE</p></div>
+<div class="fade"><p class="lead">Intercepted tape, recorded backwards. The number in the message is a vault digit. The second.</p></div>
+<div class="card"><h2>Tape</h2><p>Play is the catch. REV runs the deck the other way.</p><audio id="tape" preload="auto" src="audio/d13-tape.mp3"></audio><div class="deck"><button type="button" id="play">Play</button><button type="button" id="rev">REV</button></div><div class="meter" aria-hidden="true"><span id="bar"></span></div><p id="status" aria-live="polite">Stopped.</p><div id="found" hidden></div></div>
 <div class="card"><h2>Save this</h2><p>Piece for the week: the letter named at the end of the message. The number is a vault digit.</p></div>
-<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h13a">Hint 1</button><div class="hidden-content" id="h13a"><p>Each letter moved forward one. The words run backward. Leave the period where it is.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h13b">Hint 2</button><div class="hidden-content" id="h13b"><p>Walk the letters back one, then read the words from the end to the start. The restored line holds a number-word, then a single piece letter. Write the numeral and the letter. I am not reading them.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h13c">Show answer</button><div class="hidden-content" id="h13c"><p>Really? Fine. One letter back. The second digit is seven. Piece for the week: E.</p></div></div>
+<div class="card"><h2>Hints</h2><button class="reveal" type="button" data-label="Hint 1" aria-expanded="false" aria-controls="h13a">Hint 1</button><div class="hidden-content" id="h13a"><p>Play is the tape as it was caught. REV runs the deck the other way.</p></div><button class="reveal" type="button" data-label="Hint 2" aria-expanded="false" aria-controls="h13b">Hint 2</button><div class="hidden-content" id="h13b"><p>REV is the direction that makes words. The number in that line is the vault digit. The letter at the end is the piece. No sound? The scrap below is mirrored. I am not reading it.</p><p class="mirror" aria-hidden="true">Second digit is seven. Piece E.</p></div><button class="reveal" type="button" data-label="Show answer" aria-expanded="false" aria-controls="h13c">Show answer</button><div class="hidden-content" id="h13c"><p>Really? Fine. One letter back. The second digit is seven. Piece for the week: E.</p></div></div>
 <div class="sig">&mdash; North</div>
 <footer><span>North</span><span>Day 13</span></footer>
 </div>
 <script>
 (function(){
+ var audio=document.getElementById('tape');
+ var status=document.getElementById('status');
+ var bar=document.getElementById('bar');
+ var ctx=new (window.AudioContext||window.webkitAudioContext)();
+ var forwardBuf=null;
+ var revSrc=null;
+ fetch('audio/d13-tape.mp3').then(function(r){return r.arrayBuffer();}).then(function(b){return ctx.decodeAudioData(b);}).then(function(decoded){
+  var rev=ctx.createBuffer(decoded.numberOfChannels,decoded.length,decoded.sampleRate);
+  for(var c=0;c<decoded.numberOfChannels;c++){
+   var from=decoded.getChannelData(c), to=rev.getChannelData(c), i;
+   for(i=0;i<from.length;i++) to[i]=from[from.length-1-i];
+  }
+  forwardBuf=rev;
+ }).catch(function(){forwardBuf=false;});
+ function stopRev(){
+  if(!revSrc)return;
+  revSrc.onended=null;
+  try{revSrc.stop();}catch(e){}
+  revSrc=null;
+ }
+ function resetBar(){bar.classList.remove('run');void bar.offsetWidth;}
+ function runBar(){resetBar();bar.classList.add('run');}
+ document.getElementById('play').addEventListener('click',function(){
+  stopRev();
+  audio.currentTime=0;
+  status.textContent='Playing the catch.';
+  runBar();
+  audio.play();
+ });
+ audio.addEventListener('ended',function(){status.textContent='Stopped.';});
+ document.getElementById('rev').addEventListener('click',function(){
+  audio.pause();
+  stopRev();
+  if(!forwardBuf){status.textContent=forwardBuf===false?'The deck jammed. Show answer still has the line.':'Still loading. Tap REV again.';return;}
+  ctx.resume();
+  status.textContent='Playing REV.';
+  runBar();
+  var src=ctx.createBufferSource();
+  src.buffer=forwardBuf;
+  src.connect(ctx.destination);
+  revSrc=src;
+  src.onended=function(){
+   if(revSrc!==src)return;
+   revSrc=null;
+   status.textContent='Stopped.';
+   var box=document.getElementById('found');
+   box.hidden=false;
+   box.innerHTML='<p class="kicker">Vault digit</p><p class="big">7</p><p>Piece for the week: E.</p>';
+  };
+  src.start();
+ });
  document.querySelectorAll('.reveal[aria-controls]').forEach(function(b){
   b.addEventListener('click',function(){
    var t=document.getElementById(b.getAttribute('aria-controls'));
