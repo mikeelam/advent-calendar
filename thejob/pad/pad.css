@@ -1,0 +1,26 @@
+/* Scratchpad for The Elam Job. Additive only. All selectors are prefixed ejp-. */
+.ejp{margin:0 0 1.25rem}
+.ejp-toggle{display:block;width:100%;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+background:transparent;border:1px dashed #252d3a;color:#8b96a8;font:inherit;font-size:.85rem;padding:.95rem 1rem;border-radius:2px;
+transition:border-color .15s,color .15s}
+.ejp-toggle:hover,.ejp-toggle:focus-visible{border-color:#f5b93a;color:#f5b93a;outline:none}
+.ejp-toggle[aria-expanded="true"]{border-color:#f5b93a;color:#f5b93a;border-style:solid}
+.ejp-panel{display:none;margin-top:.7rem;border:1px solid #252d3a;border-left:2px solid #f5b93a;background:#12161d;padding:1rem 1rem 1.1rem;border-radius:2px}
+.ejp-panel.ejp-open{display:block}
+.ejp-label{display:block;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:#f5b93a;font-weight:600;margin:0 0 .45rem}
+.ejp-notes{display:block;width:100%;min-height:6.5rem;resize:vertical;font:inherit;font-size:16px;line-height:1.5;color:#e3e8f0;background:#0a0c10;border:1px solid #252d3a;border-radius:2px;padding:.65rem .7rem;caret-color:#f5b93a}
+.ejp-notes:focus{outline:none;border-color:#f5b93a}
+.ejp-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 .6rem;align-items:center}
+.ejp-btn{min-height:44px;min-width:44px;padding:.45rem .85rem;font:inherit;font-size:.82rem;color:#e3e8f0;background:transparent;border:1px solid #252d3a;border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ejp-btn:hover,.ejp-btn:focus-visible{border-color:#f5b93a;outline:none}
+.ejp-btn[aria-pressed="true"]{border-color:#f5b93a;color:#f5b93a;background:rgba(245,185,58,.08)}
+.ejp-btn.ejp-warn{border-color:#e5484d;color:#e5484d}
+.ejp-sw{width:44px;padding:0;position:relative}
+.ejp-sw i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:1px solid #8b96a8}
+.ejp-canvas-wrap{border:1px solid #252d3a;background:#0a0c10;border-radius:2px;line-height:0;
+background-image:linear-gradient(#171e28 1px,transparent 1px),linear-gradient(90deg,#171e28 1px,transparent 1px);background-size:24px 24px}
+.ejp-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;-ms-touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.ejp-note{font-size:.7rem;color:#8b96a8;margin:.6rem 0 0;letter-spacing:.04em}
+.ejp-hint-lock{opacity:.55}
+.ejp-hint-msg{font-size:.78rem;color:#f5b93a;margin:.5rem 0 0}
+@media(min-width:700px){.ejp-panel{padding:1.2rem 1.3rem 1.3rem}}
